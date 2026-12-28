@@ -2,6 +2,23 @@
 # The files in this manifest are the relevant files for understanding how the project hangs together.
 # Files which are commented out exist but are not included in the `filesdump.txt`.)
 
+### --- Context & Meta ---
+# ⚠️ NON-NEGOTIABLE collaboration rules - READ FIRST
+#CRITICAL_RULES.md
+
+# reading guide for bootstrapping a new session; either attached to the first message or passed as message body
+#FIRST_PROMPT.md
+
+#LLM_INSTRUCTIONS.md
+manifest.lst
+tmp/project_tree.txt
+
+# standard project scaffolding
+README.md
+GOALS.md
+TODO.md
+HISTORY.md
+
 manifest.lst
 tmp/project_tree.txt
 

@@ -1,4 +1,4 @@
-# philosophy -- History
+# pdf-annotations -- History
 
 (Note: "I" in the following paragraphs refer to the user, "you" to you as the AI model.)
 
@@ -9,4 +9,4 @@
 
 ---
 
-- **2026-12-28:** 2D/3D timeline diagram for (Thanissaro 2025) "Buddhist Romanticism", Chapter 1
+- **2026-12-28:** 2D/3D timeline diagram for (Thanissaro 2015) "Buddhist Romanticism", Chapter 1
