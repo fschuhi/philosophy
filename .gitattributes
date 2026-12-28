@@ -22,6 +22,7 @@ Makefile        text eol=lf
 *.jpeg          binary
 *.db            binary
 *.sqlite        binary
+*.woff2         binary
 
 # --- Windows-only files that genuinely need CRLF (none committed today) ---
 # Add here if a committed Windows launcher ever needs CRLF, e.g.:
