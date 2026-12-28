@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Romantics in time and place</title>
+<meta name="claude:search" content="An interactive space-time diagram of five early German Romantics. Each person is a coloured strand running through time and between towns, with links where two or more of them met or wrote. Turn the box to read it as a storyline by place, a sequence diagram by person, or in 3D; step through encounters and years. Also called a storyline chart, swimlane timeline or space-time cube.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1b2d);--ink:light-dark(#14202f,#eef2f7);--soft:light-dark(#56616e,#a9b5c4);--rule:light-dark(#d5dae0,#2c3c53);--band:light-dark(#f1f3f5,#15243a);--blue:light-dark(#173a63,#0a1422);--sun:#ffd34d;
+--c0:light-dark(#1f6fd6,#4d8fff);--c1:light-dark(#c62a4a,#d93f5f);--c2:light-dark(#d99a00,#c99300);--c3:light-dark(#00a693,#2bb39c);--c4:light-dark(#7b2fa8,#9a4fd0);--c5:light-dark(#7d8792,#8b97a6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Alegreya Sans",Optima,Candara,sans-serif;overflow-x:clip}
+h1,h2{font-family:Alegreya,Georgia,serif;font-weight:600;line-height:1.08;margin:0;text-wrap:balance}
+h2{font-size:30px}p{margin:0;max-width:68ch}
+.in{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--blue);color:#fff;padding-block:24px 18px}
+header h1{font-size:clamp(32px,4.4vw,46px)}header p{margin-top:8px;color:#dce6f2}
+.bar{display:flex;flex-wrap:wrap;gap:10px 22px;padding-block:14px 6px;align-items:center}
+.seg{display:flex;border:1px solid var(--soft);border-radius:6px;overflow:hidden}
+.seg button{border:0;background:none;min-height:44px;padding:4px 14px}.seg button+button{border-left:1px solid var(--rule)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips{display:flex;flex-wrap:wrap;gap:4px 6px}
+.chips button{border:0;background:none;min-height:44px;padding:4px 8px;display:flex;gap:7px;align-items:center;border-radius:6px}
+.chips i{width:20px;height:5px;border-radius:3px;background:var(--c)}
+.chips button[aria-pressed=false]{color:var(--soft)}.chips button[aria-pressed=false] i{background:none;border:1px solid var(--soft)}
+#co u{width:40px;height:22px;border-radius:11px;border:2px solid var(--soft);position:relative}#co u::after{content:"";position:absolute;inset:3px auto 3px 3px;width:12px;border-radius:50%;background:var(--soft)}
+#co[aria-checked=true] u{background:var(--ink);border-color:var(--ink)}#co[aria-checked=true] u::after{left:21px;background:var(--bg)}
+[hidden]{display:none!important}
+.stage{overflow-x:auto;position:relative}
+#box{display:block;width:100%;min-width:680px;height:600px;user-select:none;cursor:grab}
+#box text{font:14px "Alegreya Sans",Optima,sans-serif;fill:var(--ink)}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:7px 11px;border-radius:5px;font-size:15px;line-height:1.35;max-width:280px;z-index:5}
+#yr{width:100%;height:44px;margin:0;accent-color:light-dark(#173a63,#ffd34d);display:block}
+</style>
+<header><div class="in"><h1>Five Romantics in time and place</h1>
+<p>Each strand is a life. It runs through the years, shifts when the person moves town, and links up where two of them met or wrote.</p></div></header>
+<main class="in">
+<div class="bar"><div class="seg" id="views" role="group" aria-label="View"></div><div class="seg" id="wins" role="group" aria-label="Period"></div></div>
+<div class="chips" id="chips" role="group" aria-label="People shown"></div>
+<div class="chips"><button id="co" role="switch" aria-checked="false"><u></u>Others in their circle</button><span class="chips" id="chips2" role="group" aria-label="Others shown"></span></div>
+<div class="stage" tabindex="0" role="group" aria-label="Diagram, scrolls sideways on small screens"><svg id="box" role="img" aria-label="Strands of each person across years and towns. The same facts are in the lists below."></svg></div>
+<div id="tip" hidden></div>
+<input type="range" id="yr" step="0.05" aria-label="Year">
+<style>
+.now{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:16px 40px;border-top:2px solid var(--ink);padding-block:16px 30px;min-height:235px}
+#y{font:600 46px/1 Alegreya,Georgia,serif;font-variant-numeric:lining-nums}
+#who{margin-top:10px;display:grid;gap:2px}#who div{display:grid;grid-template-columns:9.5em 1fr;gap:10px}#who span:last-child{color:var(--soft)}
+#ev h2{font-size:25px;margin-bottom:6px}#ev .m{color:var(--soft);margin-top:6px}
+.step{display:flex;gap:8px;margin-bottom:12px}.step button{min-height:44px;padding:4px 14px;border:1px solid var(--soft);border-radius:6px;background:none}
+.how{background:var(--band);padding-block:30px}.how .in{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 36px}
+.how b{display:block;font-size:19px}
+section.s{padding-block:36px 8px}
+#list{list-style:none;padding:0;margin:14px 0 0;columns:2;column-gap:40px}
+#list button{display:grid;grid-template-columns:3.2em 1fr;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--rule);background:none;padding:9px 6px;min-height:44px}
+#list li{break-inside:avoid}#list button:hover{background:var(--band)}#list [aria-current=true]{background:var(--sun);color:#14202f}
+#list small{font-size:15px;color:var(--soft);display:block}#list [aria-current=true] small{color:#4a3d10}
+#notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 40px;margin-top:14px}#notes b{display:block}
+a{color:light-dark(#1f5fb8,#8fb8ff)}
+summary{min-height:44px;cursor:pointer;font-weight:700;padding-block:10px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px 6px 0;border-top:1px solid var(--rule);vertical-align:top}
+@media(max-width:760px){.now,.how .in,#notes{grid-template-columns:minmax(0,1fr)}#list{columns:1}table{font-size:14px}}
+</style>
+<div class="now"><div><div id="y"></div><div id="who"></div></div>
+<div><div class="step"><button id="prev">Previous event</button><button id="next">Next event</button></div><div id="ev" aria-live="polite"></div></div></div>
+</main>
+<div class="how"><div class="in">
+<p><b>By place</b>Looking at the front of the box. Rows are towns, north to south. Strands lying side by side are people in the same town.</p>
+<p><b>By person</b>Looking down on the box. Rows are people, as in a sequence diagram, with towns written on each lane and links as messages.</p>
+<p><b>Marks</b>Solid strand: the chapter gives the town. Dotted: inferred, or a gap in the chapter. Solid link: they met. Dashed link: letter, book or influence. Diamond: an event in one life. Click a strand or a name to thicken it, and again to undo.</p>
+</div></div>
+<section class="s in"><h2>Every event in order</h2><ol id="list"></ol></section>
+<section class="s in"><h2>Where to distrust the diagram</h2>
+<p style="margin-top:8px">Everything drawn follows the chapter “Five Early Romantics” in Thanissaro Bhikkhu’s <i>Buddhist Romanticism</i> (2015). These are the places where it contradicts itself, or other sources contradict it.</p>
+<div id="notes">
+<p><b>Sophie von Kühn’s death</b>The chapter says November 1795 (p. 34). Other sources have her falling ill then and <a href="https://en.wikipedia.org/wiki/Sophie_von_K%C3%BChn">dying in March 1797</a>, with Novalis at Freiberg <a href="https://research.uni-leipzig.de/agintern/UNIGESCH/ug166ad.pdf">from 1797 to 1799</a>, not from 1795.</p>
+<p><b>Fichte’s departure from Jena</b>The chapter says 1800 (p. 40). The usual date is <a href="https://en.wikipedia.org/wiki/Atheism_dispute">1799</a>, which would take him out of the Jena circle almost as soon as it formed.</p>
+<p><b>Schleiermacher, 1802 to 1804</b>The chapter keeps him in Berlin until 1804 (p. 44). The <a href="https://plato.stanford.edu/archives/win2018/entries/schleiermacher/">Stanford Encyclopedia</a> puts him in Stolpe for those two years.</p>
+<p><b>Schleiermacher and Jena</b>He is listed as a core member of the Jena circle (p. 39), but the chapter never says he moved there. His strand stays in Berlin and the link crosses towns.</p>
+<p><b>Hölderlin and Susette Gontard</b>Their affair lasts until 1800 on p. 47, but has to end in 1799 on p. 49.</p>
+<p><b>Dorothea Schlegel’s death</b>Given as 1839 on p. 38 and 1838 on p. 41.</p>
+</div></section>
+<section class="s in" style="padding-bottom:48px"><details><summary>All stays, with page numbers</summary><table><thead><tr><th>Person</th><th>Years</th><th>Place</th><th>Page</th></tr></thead><tbody id="tb"></tbody></table></details>
+<p style="color:var(--soft);margin-top:10px">Source: Thanissaro Bhikkhu, <i>Buddhist Romanticism</i> (2015), chapter “Five Early Romantics”, pp. 31–66. Where it gives only a year, the position within that year is approximate.</p></section>
+<script>
+{
+const R=['Elsewhere, north','Berlin, Potsdam','Halle, Wittenberg','Leipzig','Saxony, Dresden','Jena','Cologne','Frankfurt, Homburg','Würzburg','France','Swabia, Tübingen','Vienna','Munich','Switzerland'];
+// stay: from, to, row, town, page, inferred?
+const P=[
+{k:'G',n:'Hegel',c:5,s:[[1788,1793.5,10,'Tübingen','46',1],[1797,1800,7,'Near Frankfurt','48',1],[1820,1831.8,1,'Berlin','55',1]],end:1},
+{k:'H',n:'Hölderlin',c:3,s:[[1770,1788.7,10,'Swabia','46'],[1788.7,1793.8,10,'Tübingen seminary','46–47'],[1794.6,1795.6,5,'Jena','47'],[1796,1800.4,7,'Frankfurt, then Homburg','47–48'],[1800.9,1801.4,13,'Switzerland','49',1],[1801.9,1802.45,9,'Bordeaux','49'],[1802.6,1806.6,10,'Germany, town not given','49–51',1],[1806.6,1843.4,10,'Tübingen','51–52']],end:1},
+{k:'L',n:'Schelling',c:4,s:[[1775,1791,10,'Württemberg','52'],[1791,1795.8,10,'Tübingen seminary','52'],[1797.2,1798.6,3,'Leipzig','53–54',1],[1798.7,1803.5,5,'Jena','54'],[1803.5,1806.4,8,'Würzburg','54–55'],[1806.4,1841.7,12,'Munich','55'],[1841.8,1843.5,1,'Berlin','56'],[1843.5,1854,1,'Berlin','56',1],[1854.3,1854.7,13,'Switzerland','56']],end:1},
+{k:'C',n:'Caroline',c:5,s:[[1793.5,1795.8,4,'Dresden','37',1],[1796.5,1803.5,5,'Jena','39–40',1],[1803.5,1806.4,8,'Würzburg','54'],[1806.4,1809.7,12,'Munich','55']],end:1},
+{k:'A',n:'August Schlegel',c:5,s:[[1788,1791,0,'Göttingen','36'],[1793,1795,0,'Amsterdam','37'],[1796.5,1803.5,5,'Jena','39, 54',1]]},
+{k:'F',n:'Fichte',c:5,s:[[1794.4,1800.3,5,'Jena','40, 47']]},
+{k:'N',n:'Novalis',c:0,s:[[1772.3,1790,0,'Harz mountains','33'],[1790,1792,5,'Jena','33',1],[1792.3,1793.9,3,'Leipzig','34'],[1793.9,1795,2,'Wittenberg','33',1],[1795.1,1795.7,5,'Jena','34'],[1795.7,1797.2,4,'Freiberg','34'],[1797.36,1797.5,3,'Leipzig','54'],[1797.65,1797.85,5,'Jena, visiting','35'],[1798.05,1799.65,4,'Saxony','35–36',1],[1799.8,1799.95,5,'Jena, visiting','39',1],[1800.1,1801.2,4,'Saxony, salt mines','35–36']],end:1},
+{k:'S',n:'Friedrich Schlegel',sh:'F. Schlegel',c:1,s:[[1772.2,1788,0,'Hanover','36'],[1788,1791,0,'Göttingen','36'],[1791,1793.9,3,'Leipzig','36–37'],[1793.9,1796.5,4,'Dresden','37',1],[1796.5,1797.2,5,'Jena','37'],[1797.36,1797.5,3,'Leipzig','54'],[1797.6,1799.65,1,'Berlin','38'],[1799.65,1802.4,5,'Jena','39–40'],[1802.4,1804.4,9,'Paris','40'],[1804.4,1808.9,6,'Cologne','40'],[1808.9,1828.8,11,'Vienna','41'],[1828.95,1829.1,4,'Dresden','41']],end:1},
+{k:'D',n:'Dorothea',c:5,s:[[1797,1799.65,1,'Berlin','38'],[1799.65,1802.4,5,'Jena','39'],[1802.4,1804.4,9,'Paris','40'],[1804.4,1808.9,6,'Cologne','40'],[1808.9,1829.1,11,'Vienna','41'],[1829.2,1838.5,7,'Frankfurt','41']],end:1},
+{k:'M',n:'Schleiermacher',c:2,s:[[1768.9,1787,0,'Breslau, Moravian school','42'],[1787,1790.2,2,'Halle','42',1],[1790.3,1790.6,1,'Berlin','42'],[1794.2,1796.6,0,'Landsberg','42'],[1796.6,1798.85,1,'Berlin','42'],[1798.85,1799.2,1,'Potsdam','43'],[1799.2,1804.7,1,'Berlin','44'],[1804.7,1807.6,2,'Halle','44'],[1807.6,1834.1,1,'Berlin','44–46']],end:1}];
+const by=Object.fromEntries(P.map(p=>[p.k,p]));
+// event: time, people, met(1)/at a distance(0)/own life(2), title, text, page
+const E=[
+[1791.6,'HLG',1,'Roommates at Tübingen','Hölderlin, Schelling and Hegel share a room at the seminary. Schelling treats Hölderlin as his mentor in philosophy until at least 1795.','46'],
+[1793.3,'NS',1,'Novalis meets Schlegel','They become friends in Leipzig and begin a correspondence that lasts, off and on, for the rest of Novalis’ life.','34'],
+[1795.25,'HNF',1,'Novalis meets Hölderlin and Fichte','Both young men come to Jena drawn by Fichte’s lectures, and both soon turn against his system.','34, 47'],
+[1795.38,'H',2,'Being and Judgment','Hölderlin writes down, by May 1795, the first known statement of the Romantic worldview.','47'],
+[1795.52,'HL',0,'Hölderlin passes his ideas to Schelling','He shares part of his new view of Being. Schelling writes to Hegel the same year that he has become a Spinozist.','47, 53'],
+[1795.88,'N',2,'Sophie von Kühn dies','Novalis mourns at her grave, which leads to the Hymns to the Night. The date is disputed: see the notes below.','34'],
+[1796.7,'SF',1,'Schlegel meets Fichte','He is let down: Fichte has no use for history or science, and is too much of a system builder. They stay friends.','37'],
+[1796.85,'NS',0,'Novalis writes about leaving Fichte','He tells Schlegel that he feels himself part of an infinite whole, and finds nothing of this in Fichte.','34–35'],
+[1797.43,'NSL',1,'Schelling meets the Schlegels and Novalis','The introduction happens during Schelling’s trip to Leipzig with his pupils.','54'],
+[1797.75,'NS',0,'Novalis reports on a visit to Fichte','After seeing Fichte again in Jena, he writes to Schlegel that they disagreed, but tenderly.','35'],
+[1797.95,'SM',1,'Schlegel and Schleiermacher share a house','They meet at Henriette Herz’s salon in Berlin and live together until 1799. Each reshapes the other’s view of art and religion.','38, 42'],
+[1798.1,'N',2,'Pollen','The only philosophical work printed in his lifetime, and the first under the name Novalis.','35'],
+[1798.4,'SD',1,'Dorothea moves in with Schlegel','She leaves her marriage to a Berlin banker. They marry only in 1804, so that she can keep custody of her younger son.','38'],
+[1798.72,'H',2,'Dismissed from the Gontard house','Jakob Gontard discovers the affair with his wife Susette. Hölderlin settles in nearby Homburg to go on seeing her.','48'],
+[1799.15,'M',2,'Talks on Religion','Written largely in Potsdam, away from his friends. It becomes the defining text of Romantic religion.','43'],
+[1799.35,'S',2,'Lucinde','Schlegel’s novel about his affair with Dorothea causes a scandal, and the couple leave Berlin for Jena.','38–39'],
+[1799.48,'SM',1,'The Plato project','They set out to translate all the dialogues. Schlegel soon loses interest, the friendship cools, and Schleiermacher carries on alone.','43'],
+[1799.6,'HM',0,'Hölderlin reviews the Talks','His conclusion is close to Schlegel’s: religion can only speak in myth and allegory.','48'],
+[1799.88,'LNSMCADF',1,'The Jena circle','They gather at the home of August and Caroline Schlegel. Novalis comes when work permits. Schleiermacher counts as a member, although the chapter leaves him in Berlin.','39'],
+[1800.35,'MS',0,'Schleiermacher defends Lucinde','His Confidential Letters present Schlegel’s novel as a holy book.','44'],
+[1800.65,'LC',1,'Schelling and Caroline fall in love','They comfort each other after the death of her daughter Auguste, who had been engaged to Schelling.','54'],
+[1800.95,'NS',0,'Schlegel cares for the dying Novalis','He reports keeping him supplied with opium to ease the tuberculosis, and later publishes his novels with Tieck.','36'],
+[1802.5,'H',2,'Susette Gontard dies','The news reaches Hölderlin as he returns from France on foot, and breaks him.','49'],
+[1803.2,'HL',1,'Schelling sees Hölderlin for the last time','He never visits him in the years of illness, nor attends his funeral.','54'],
+[1803.42,'LCA',1,'The end of the Jena years','August and Caroline divorce, she marries Schelling, and all three leave. For the chapter, early Romanticism ends here.','40, 54'],
+[1804.6,'M',2,'Schleiermacher flees Berlin','His seven-year affair with Eleonore Grunow, a clergyman’s wife, becomes public.','44'],
+[1806.8,'SH',0,'Schlegel is turned away','He tries to visit Hölderlin at the Tübingen asylum and is told that he is not presentable.','51'],
+[1807.4,'H',2,'The tower','The carpenter Ernst Zimmer takes him in. He stays with the family for 36 years.','51'],
+[1808.5,'SD',1,'Conversion to Catholicism','In the same year Schlegel publishes his Sanskrit studies, attacking pantheism and with it his own earlier views.','40–41'],
+[1809.6,'L',2,'Caroline dies','It happens as his book on human freedom goes to press, the last of his philosophy published in his lifetime.','55'],
+[1810.6,'M',2,'The University of Berlin','He helps to found it and becomes professor of theology.','44'],
+[1821.5,'M',2,'The Christian Faith','The founding document of liberal Protestant theology.','45'],
+[1829,'S',2,'Schlegel dies in Dresden','He was on a speaking tour. His collected works, six years earlier, had left out Lucinde.','41'],
+[1834,'M',2,'Schleiermacher dies','Of pneumonia, seven years after the death of his only son.','45–46'],
+[1841.9,'L',2,'The Berlin lectures','The Prussian king calls Schelling in to stamp out Hegel’s influence. The lectures fail.','55–56'],
+[1843.3,'H',2,'Hölderlin dies','After 36 years in the tower room. His philosophical writings surface a century later.','51–52'],
+[1854.6,'L',2,'Schelling dies in Switzerland','The last of the five. His sons publish the Berlin lectures in 1856–58.','56']
+].map((e,i)=>({t:e[0],p:[...e[1]],m:e[2],n:e[3],x:e[4],g:e[5],i}));
+const V={place:['By place',0,0],box:['3D',30,30],person:['By person',0,90]},W={jena:['1793–1805',1793,1805],main:['1788–1812',1788,1812],life:['Whole lives',1768,1856]};
+let st={v:'box',w:'main',on:P.map(p=>p.k),co:false,hl:[],t:1799.88,e:E.findIndex(e=>e.n=='The Jena circle')},yaw=30,pit=30,hit=[],raf;
+const $=i=>document.getElementById(i),svg=$('box'),rad=Math.PI/180,esc=s=>s.replace(/&/g,'&amp;');
+const shown=p=>st.on.includes(p.k)&&(p.c!=5||st.co),vis=()=>P.filter(shown),sm=u=>u*u*(3-2*u);
+// strands: stays joined by moves; moves over 0.7 years are gaps (dotted), over 5 years a break
+for(const p of P){p.g=[];p.s.forEach((s,i)=>{const n=p.s[i+1],q=p.s[i-1];
+ let a=s[0],b=s[1];if(q&&a-q[1]<.25&&q[2]!=s[2])a+=.1;if(n&&n[0]-b<.25&&n[2]!=s[2])b-=Math.min(.1,(b-a)/3);
+ p.g.push({a,b,r:s[2],r2:s[2],d:s[5],s})});
+ const m=[];p.g.forEach((g,i)=>{m.push(g);const n=p.g[i+1];if(n&&n.a>g.b&&n.a-g.b<5)m.push({a:g.b,b:n.a,r:g.r,r2:n.r,d:n.a-g.b>.7})});p.g=m}
+const at=(p,t)=>{const g=p.g.find(g=>t>=g.a-1e-9&&t<=g.b+1e-9);return g?g.r+(g.r2-g.r)*sm((t-g.a)/(g.b-g.a||1)):null};
+function draw(){
+ const w=svg.clientWidth,h=svg.clientHeight,ps=vis(),N=ps.length,[,t0,t1]=W[st.w];if(!w)return;
+ const ca=Math.cos(yaw*rad),sa=Math.sin(yaw*rad),cb=Math.cos(pit*rad),sb=Math.sin(pit*rad);
+ const raw=(x,y,z)=>{y*=.62;z*=.6;const z1=-x*sa+z*ca;return[x*ca+z*sa,-(y*cb-z1*sb)]};
+ let x0=9,x1=-9,y0=9,y1=-9;for(const x of[-1,1])for(const y of[-1,1])for(const z of[-1,1]){const q=raw(x,y,z);x0=Math.min(x0,q[0]);x1=Math.max(x1,q[0]);y0=Math.min(y0,q[1]);y1=Math.max(y1,q[1])}
+ const L=146,Rr=124,kx=(w-L-Rr)/(x1-x0),ky=(h-50)/(y1-y0),pr=(x,y,z)=>{const q=raw(x,y,z);return[L+(q[0]-x0)*kx,14+(q[1]-y0)*ky]};
+ const X=t=>(t-t0)/(t1-t0)*2-1,Y=r=>1-(r+.5)/R.length*2,Z=i=>N>1?-.86+i/(N-1)*1.72:0;
+ const off=i=>N>1?(i/(N-1)-.5)*-.62*2/R.length:0,pt=(p,i,t,r=at(p,t))=>pr(X(t),Y(r)+off(i),Z(i));
+ const f=a=>a.map(q=>q.map(v=>v.toFixed(1)).join()).join(' '),ln=(a,b,s)=>`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" ${s}/>`;
+ let o='',tw='';const lw0=N>7?2.8:4;hit=[];
+ // back wall: towns; floor: people
+ R.forEach((n,r)=>{const a=Y(r)+1/R.length,b=Y(r)-1/R.length;if(r%2==0||r==5)o+=`<polygon points="${f([pr(-1,a,-1),pr(1,a,-1),pr(1,b,-1),pr(-1,b,-1)])}" fill="${r==5?'var(--sun)':'var(--band)'}" opacity="${cb*(r==5?.3:1)}"/>`;
+  if(cb>.35){const q=pr(-1,Y(r),-1);o+=`<text x="${q[0]-8}" y="${q[1]+5}" text-anchor="end" opacity="${Math.min(1,(cb-.35)*3)}" ${r==5?'style="font-weight:700"':''}>${n}</text>`}});
+ ps.forEach((p,i)=>o+=ln(pr(-1,-1,Z(i)),pr(1,-1,Z(i)),`stroke="var(--rule)" opacity="${sb}"`));
+ const step=t1-t0>40?10:t1-t0>15?4:2;for(let t=Math.ceil(t0/step)*step;t<=t1;t+=step){const a=pr(X(t),1,-1),b=pr(X(t),-1,-1),c=pr(X(t),-1,1);o+=ln(a,b,'stroke="var(--rule)"')+ln(b,c,'stroke="var(--rule)"')+`<text x="${c[0]}" y="${c[1]+20}" text-anchor="middle">${t}</text>`}
+ // year plane
+ {const x=X(st.t);o+=`<polygon points="${f([pr(x,1,-1),pr(x,1,1),pr(x,-1,1),pr(x,-1,-1)])}" fill="var(--sun)" fill-opacity=".22" stroke="var(--sun)" stroke-width="2"/>`}
+ const lab=[];
+ ps.forEach((p,i)=>{const lw=st.hl.includes(p.k)?10:lw0;let sh='',s='';for(const g of p.g){const a=Math.max(g.a,t0),b=Math.min(g.b,t1);if(b<=a)continue;const n=g.r==g.r2?1:16,q=[],k=[];
+   for(let j=0;j<=n;j++){const t=a+(b-a)*j/n,r=g.r+(g.r2-g.r)*sm((t-g.a)/(g.b-g.a));q.push(pt(p,i,t,r));k.push(pr(X(t),Y(r)+off(i),-1))}
+   sh+=`<polyline points="${f(k)}"/>`;
+   s+=`<polyline points="${f(q)}" stroke="var(--bg)" stroke-width="${lw+3}"/><polyline points="${f(q)}" stroke="var(--c${p.c})" stroke-width="${lw}" ${g.d?`stroke-dasharray="1 ${lw*2}" stroke-linecap="round"`:'stroke-linejoin="round" stroke-linecap="round"'}/>`;
+   for(let j=0;j<n;j++)hit.push({k:'s',a:q[j],b:q[j+1],p,g});
+   if(pit>70&&g.s){const u=g.s[3];if(q[1][0]-q[0][0]>u.length*7+4)tw+=`<text x="${q[0][0]+3}" y="${q[0][1]-9}" stroke="var(--bg)" stroke-width="4" paint-order="stroke" opacity="${(pit-70)/20}">${u}</text>`}}
+  if(sb*cb>.02)o+=`<g fill="none" stroke="var(--c${p.c})" stroke-width="2" opacity="${sb*cb*.55}">${sh}</g>`;
+  p.o=`<g fill="none" stroke-width="0">${s}</g>`;
+  const last=p.g.filter(g=>g.a<t1).at(-1);if(last){const t=Math.min(last.b,t1);if(t>t0&&(sb<.2||t>t1-.01)){const q=pt(p,i,t);lab.push({k:p.k,x:q[0]+9,y:q[1]+5,n:(p.sh||p.n)+(p.end&&t<t1-.01&&t>1800?' †':'')})}}
+  if(sb>.12){const q=pr(-1,-1,Z(i)),u=pr(1,-1,Z(i)),a=Math.atan2(u[1]-q[1],u[0]-q[0])/rad;tw+=`<text data-k="${p.k}" transform="translate(${q}) rotate(${a})" x="-10" y="5" text-anchor="end" opacity="${Math.min(1,(sb-.12)*4)}" style="font-weight:700;cursor:pointer">${p.sh||p.n}</text>`}});
+ o+=ps.map(p=>p.o).join('');
+ let top='';
+ for(const e of E){if(e.t<t0||e.t>t1)continue;const z=ps.map((p,i)=>[p,i]).filter(([p])=>e.p.includes(p.k)&&at(p,e.t)!=null);if(!z.length)continue;
+  const q=z.map(([p,i])=>pt(p,i,e.t)),sel=e.i==st.e,c=z.map(([p])=>`var(--c${p.c})`);let s='';
+  if(e.m!=2){const d=e.m?'':'stroke-dasharray="5 4"';s+=`<polyline points="${f(q)}" fill="none" stroke="var(--bg)" stroke-width="${sel?7:4}"/><polyline points="${f(q)}" fill="none" stroke="var(--ink)" stroke-width="${sel?3.5:1.6}" ${d}/>`;
+   q.forEach((a,j)=>s+=`<circle cx="${a[0]}" cy="${a[1]}" r="${sel?7:4.5}" fill="${e.m?'var(--ink)':'var(--bg)'}" stroke="${e.m?'var(--bg)':'var(--ink)'}" stroke-width="2"/>`)}
+  else{const[a,b]=q[0],u=sel?9:6;s+=`<path d="M${a} ${b-u}l${u} ${u}l${-u} ${u}l${-u} ${-u}z" fill="${c[0]}" stroke="${sel?'var(--ink)':'var(--bg)'}" stroke-width="2"/>`}
+  q.forEach(a=>hit.push({k:'e',a,e}));
+  if(e.m!=2)for(let j=0;j<q.length-1;j++)hit.push({k:'l',a:q[j],b:q[j+1],e});
+  if(sel)top=s;else o+=s}
+ if(pit<=70){lab.sort((a,b)=>a.y-b.y).forEach((l,i)=>{for(let j=0;j<i;j++)if(Math.abs(lab[j].x-l.x)<105&&l.y-lab[j].y<16)l.y=lab[j].y+16;o+=`<text data-k="${l.k}" x="${l.x}" y="${l.y}" stroke="var(--bg)" stroke-width="4" paint-order="stroke" style="font-weight:700;cursor:pointer">${l.n}</text>`})}
+ svg.innerHTML=o+top+tw}
+const yrs=p=>p.length>1?p.slice(0,-1).join(', ')+' and '+p.at(-1):p[0];
+function panel(){$('y').textContent=Math.floor(st.t+1e-6);const m={};vis().forEach(p=>{const g=p.g.find(g=>st.t>=g.a&&st.t<=g.b);if(!g)return;const k=g.s?g.s[3]:g.d?'Not stated':'On the move';(m[k]=m[k]||[]).push(p.n)});
+ $('who').innerHTML=Object.entries(m).map(([k,v])=>`<div><span>${k}</span><span>${v.join(', ')}</span></div>`).join('');
+ const e=E[st.e];$('ev').innerHTML=`<h2>${esc(e.n)}</h2><p>${esc(e.x)}</p><p class="m">${Math.floor(e.t)}, ${yrs(e.p.map(k=>by[k].n))}, p. ${e.g}</p>`;
+ document.querySelectorAll('#list button').forEach((b,i)=>b.setAttribute('aria-current',i==st.e));
+ const y=$('yr');y.min=W[st.w][1];y.max=W[st.w][2];y.value=st.t;
+ for(const[id,k]of[['views','v'],['wins','w']])[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.k==st[k]));
+ [...$('chips').children,...$('chips2').children].forEach(b=>b.setAttribute('aria-pressed',st.on.includes(b.dataset.k)));$('co').setAttribute('aria-checked',st.co);$('chips2').hidden=!st.co}
+function all(){draw();panel()}
+function turn(){const[,a,b]=V[st.v],a0=yaw,b0=pit,s=performance.now(),D=matchMedia('(prefers-reduced-motion:reduce)').matches?1:750;cancelAnimationFrame(raf);const go=n=>{const u=sm(Math.min(1,Math.max(0,(n-s)/D)));yaw=a0+(a-a0)*u;pit=b0+(b-b0)*u;draw();if(u<1)raf=requestAnimationFrame(go)};raf=requestAnimationFrame(go)}
+function pick(i){st.e=i;const e=E[i];st.t=e.t;const[,a,b]=W[st.w];if(e.t<a||e.t>b)st.w=e.t>=1788&&e.t<=1812?'main':'life';
+ if(!e.p.some(k=>shown(by[k])))for(const k of e.p)if(by[k].c!=5&&!st.on.includes(k))st.on.push(k);all()}
+$('views').innerHTML=Object.entries(V).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+$('wins').innerHTML=Object.entries(W).map(([k,v])=>`<button data-k="${k}">${v[0]}</button>`).join('');
+for(const[id,o]of[['chips',0],['chips2',1]])$(id).innerHTML=P.filter(p=>(p.c==5)==o).map(p=>`<button data-k="${p.k}" style="--c:var(--c${p.c})"><i></i>${p.n}</button>`).join('');
+$('list').innerHTML=E.map(e=>`<li><button data-i="${e.i}"><span>${Math.floor(e.t)}</span><span>${esc(e.n)}<small>${yrs(e.p.map(k=>by[k].n))}</small></span></button></li>`).join('');
+$('tb').innerHTML=[...P].sort((a,b)=>(a.c==5)-(b.c==5)).flatMap(p=>p.s.map(s=>`<tr><td>${p.n}</td><td>${Math.floor(s[0])}–${Math.floor(s[1])}</td><td>${s[3]}${s[5]?' (inferred)':''}</td><td>${s[4]}</td></tr>`)).join('');
+$('views').onclick=e=>{const k=e.target.dataset.k;if(k){st.v=k;panel();turn()}};
+$('wins').onclick=e=>{const k=e.target.dataset.k;if(k){st.w=k;st.t=Math.min(W[k][2],Math.max(W[k][1],st.t));all()}};
+$('co').onclick=()=>{st.co=!st.co;if(!vis().length)st.on=P.map(p=>p.k);all()};
+$('chips').onclick=$('chips2').onclick=e=>{const k=e.target.closest('button')?.dataset.k;if(!k)return;if(st.on.includes(k)){if(vis().length>1)st.on=st.on.filter(x=>x!=k)}else st.on.push(k);all()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){pick(+b.dataset.i);svg.scrollIntoView({block:'center',behavior:'smooth'})}};
+$('yr').oninput=e=>{st.t=+e.target.value;all()};
+const hop=d=>{const i=st.e+d;if(i>=0&&i<E.length)pick(i)};$('prev').onclick=()=>hop(-1);$('next').onclick=()=>hop(1);
+const dist=(x,y,a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy,u=l?Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)):0;return Math.hypot(x-a[0]-u*dx,y-a[1]-u*dy)};
+const near=ev=>{const b=svg.getBoundingClientRect(),x=ev.clientX-b.left,y=ev.clientY-b.top;let h=null,d=12;for(const q of hit)if(q.k=='e'){const u=Math.hypot(x-q.a[0],y-q.a[1]);if(u<d){d=u;h=q}}if(h)return h;d=7;for(const q of hit)if(q.k!='e'){const u=dist(x,y,q.a,q.b);if(u<d){d=u;h=q}}return h};
+let dr=null,moved=0;const tip=$('tip');
+svg.onpointerdown=e=>{moved=0;if(e.pointerType=='mouse'){dr=[e.clientX,e.clientY,yaw,pit];svg.setPointerCapture(e.pointerId)}};
+svg.onpointermove=e=>{if(dr){const dx=e.clientX-dr[0],dy=e.clientY-dr[1];if(Math.hypot(dx,dy)>4||moved){moved=1;cancelAnimationFrame(raf);yaw=Math.max(0,Math.min(60,dr[2]+dx*.25));pit=Math.max(0,Math.min(90,dr[3]+dy*.25));tip.hidden=true;if(st.v){st.v='';panel()}draw()}return}
+ const h=near(e);svg.style.cursor=h||e.target.dataset?.k?'pointer':'grab';if(!h){tip.hidden=true;return}
+ const s=h.g?.s;tip.textContent=h.e?`${Math.floor(h.e.t)}: ${h.e.n}`:s?`${h.p.n}: ${s[3]}, ${Math.floor(s[0])}–${Math.floor(s[1])}, p. ${s[4]}${s[5]?' (inferred)':''}`:h.g.d?`${h.p.n}: place not stated`:`${h.p.n}: ${R[h.g.r]} to ${R[h.g.r2]}`;
+ tip.hidden=false;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+'px';tip.style.top=e.clientY+16+'px'};
+svg.onpointerup=svg.onpointercancel=()=>{dr=null};svg.onpointerleave=()=>tip.hidden=true;
+svg.onclick=e=>{if(moved)return;const h=near(e);const k=document.elementFromPoint(e.clientX,e.clientY)?.dataset?.k||h?.p?.k;if(h?.e)pick(h.e.i);else if(k){st.hl=st.hl.includes(k)?st.hl.filter(x=>x!=k):[...st.hl,k];draw()}};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>st);
+const start=d=>{if(d?.on&&W[d.w]&&E[d.e]){st={...st,...d};if(d.co==null)st.on=P.map(p=>p.k)}if(V[st.v]){yaw=V[st.v][1];pit=V[st.v][2]}all();const ro=new ResizeObserver(draw);ro.observe(svg)};
+hot?.ready?hot.ready(start):start(hot?.data??{});
+}
+</script></body></html>
