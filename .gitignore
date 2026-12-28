@@ -1,3 +1,5 @@
+# philosophy -- .gitignore
+
 # Python
 .venv/
 .venv-win/
